@@ -368,12 +368,23 @@ class DevPanel extends VBoxContainer:
 		_sensor_lbl = UiTheme.make_label("", 14, UiTheme.ACCENT_CYAN)
 		s_vb.add_child(_sensor_lbl)
 		_sensor_toggle = CheckButton.new()
-		_sensor_toggle.text = "Enable Hardware Accelerometer Step Sensor"
+		_sensor_toggle.text = "Enable Android / Hardware Step Sensor"
 		_sensor_toggle.add_theme_color_override("font_color", UiTheme.TEXT_PRIMARY)
 		_sensor_toggle.add_theme_color_override("font_hover_color", UiTheme.TEXT_PRIMARY)
 		_sensor_toggle.add_theme_color_override("font_pressed_color", UiTheme.TEXT_PRIMARY)
 		_sensor_toggle.toggled.connect(func(on: bool): GameState.sensor_tracking_enabled = on; GameState.save_game(); refresh())
 		s_vb.add_child(_sensor_toggle)
+
+		var perm_btn := Button.new()
+		perm_btn.text = "Request Android Step Permission"
+		perm_btn.custom_minimum_size = Vector2(0, 40)
+		UiTheme.style_button(perm_btn, Color("#247a4f"))
+		perm_btn.pressed.connect(func():
+			var msg := GameState.step_tracker.request_android_permission()
+			GameState.toast_requested.emit(msg, "info")
+			refresh()
+		)
+		s_vb.add_child(perm_btn)
 
 		var sim_card := UiTheme.make_card(UiTheme.BG_CARD_ALT, UiTheme.ACCENT_CYAN, 14)
 		add_child(sim_card)
@@ -429,16 +440,22 @@ class DevPanel extends VBoxContainer:
 		_test_output_lbl = UiTheme.make_label("Press 'Run Automated Tests' to execute Part 22 validation inside Godot.", 13, UiTheme.TEXT_MUTED)
 		qa_vb.add_child(_test_output_lbl)
 
+	func _process(_delta: float) -> void:
+		if visible and GameState.has_active_save:
+			_update_sensor_label()
+
+	func _update_sensor_label() -> void:
+		_sensor_lbl.text = "Source: %s\n%s | Sensor Steps: %d | Sim Steps: %d" % [
+			GameState.step_tracker.get_sensor_source_label(),
+			GameState.step_tracker.get_telemetry_summary(),
+			GameState.sensor_steps_total,
+			GameState.simulated_steps_total
+		]
+
 	func refresh() -> void:
 		if not GameState.has_active_save:
 			return
-		var avail := GameState.step_tracker.is_sensor_available()
-		_sensor_lbl.text = "Hardware Sensor: %s | Sensor Steps: %d | Simulated Steps: %d | Seed: %d" % [
-			"Detected" if avail else "Not Detected (Desktop/No Sensor)",
-			GameState.sensor_steps_total,
-			GameState.simulated_steps_total,
-			GameState.run_seed
-		]
+		_update_sensor_label()
 		_sensor_toggle.set_pressed_no_signal(GameState.sensor_tracking_enabled)
 		_autowalk_toggle.set_pressed_no_signal(GameState.step_tracker.auto_walk_sim_enabled)
 

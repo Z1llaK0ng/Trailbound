@@ -1,1 +1,7 @@
 res://scripts/autoload/game_state.gd
+res://scripts/data/game_data.gd
+res://scripts/systems/step_tracker.gd
+res://scripts/ui/panels_journey.gd
+res://scripts/ui/panels_secondary.gd
+res://scripts/ui/ui_theme.gd
+res://tests/test_suite.gd

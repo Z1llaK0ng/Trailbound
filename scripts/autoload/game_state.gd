@@ -1107,6 +1107,11 @@ func deserialize_state(d: Dictionary) -> void:
 	active_tab = String(d.get("active_tab", "journey"))
 	pending_encounter = d.get("pending_encounter", {}).duplicate(true)
 	hiding_enemy = d.get("hiding_enemy", {}).duplicate(true)
+	if save_ver < 2:
+		pending_encounter = {}
+		hiding_enemy = {}
+		if active_state == "encounter" or active_state == "hiding":
+			active_state = "idle"
 	hiding_elapsed = float(d.get("hiding_elapsed", 0.0))
 	hiding_cells_recovered = int(d.get("hiding_cells_recovered", 0))
 	_hiding_next_tick_time = GameData.HIDING_CELL_INTERVAL * float(int(floor(hiding_elapsed / GameData.HIDING_CELL_INTERVAL)) + 1)

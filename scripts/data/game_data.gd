@@ -79,11 +79,11 @@ const CHARACTERS: Array = [
 		]
 	},
 	{
-		"id": "lyra",
-		"name": "Lyra",
-		"title": "Whisperwind Scout",
-		"profile": "A nimble frontier pathfinder guided by a sky-steel compass. Excels at vanishing from ambushes before blades are drawn.",
-		"personality": "Observant, swift, and resourceful.",
+		"id": "orin",
+		"name": "Orin",
+		"title": "Moss Owl Sage",
+		"profile": "A watchful forest owl guide who shrouds himself in silent mist to slip past dangerous predators unharmed.",
+		"personality": "Observant, swift, and wise.",
 		"accent_color": Color("#2e7d5b"),
 		"secondary_color": Color("#14352c"),
 		"starting_level": 1,
@@ -95,7 +95,7 @@ const CHARACTERS: Array = [
 			"name": "Phantom Veil",
 			"category": "journey",
 			"category_label": "Journey Ability (Evasion / Invisibility)",
-			"description": "Cloaks Lyra in mist for 8s, blinding the encountered enemy so she can safely evade without losing Energy Cells.",
+			"description": "Cloaks Orin in silent mist for 8s, blinding encountered foes so he can safely evade without losing Energy Cells.",
 			"duration": 8.0,
 			"cooldown": 45.0,
 			"avoids_encounter": true,
@@ -103,78 +103,20 @@ const CHARACTERS: Array = [
 			"alters_battle_outcome": false
 		},
 		"growth_stages": [
-			{"stage": 0, "level": 1, "name": "Apprentice Scout", "desc": "Light hooded cloak and brass trail compass."},
-			{"stage": 1, "level": 2, "name": "Glade Ranger", "desc": "Leaf-trimmed mantle and twin leather pauldrons."},
-			{"stage": 2, "level": 3, "name": "Gale Strider", "desc": "Flowing wind-scarf and silver wind-bracers."},
-			{"stage": 3, "level": 4, "name": "Tempest Vanguard", "desc": "Astral-etched armor and luminous wind-crest."},
-			{"stage": 4, "level": 5, "name": "Meridian Pathfinder", "desc": "Radiant emerald-gold regalia with orbiting compass halo."}
-		]
-	},
-	{
-		"id": "kaelen",
-		"name": "Kaelen",
-		"title": "Ironbark Warden",
-		"profile": "A resolute vanguard forged in highland garrisons. Channels equipped weapons into blindingly fast flurries inside the arena.",
-		"personality": "Steadfast, disciplined, and courageous.",
-		"accent_color": Color("#c26528"),
-		"secondary_color": Color("#7c2d12"),
-		"starting_level": 1,
-		"starting_power": 3.0,
-		"starting_speed": 3.0,
-		"stamina_capacity": 100.0,
-		"ability": {
-			"id": "thousand_strikes",
-			"name": "Thousand Strikes",
-			"category": "battle",
-			"category_label": "Battle Ability (Cinematic Strike)",
-			"description": "Unleashes a rapid 6-hit cinematic barrage with the equipped weapon, tearing 35% off the foe's temporary battle health.",
-			"duration": 2.2,
-			"cooldown": 30.0,
-			"avoids_encounter": false,
-			"battle_damage_ratio": 0.35,
-			"alters_battle_outcome": false
-		},
-		"growth_stages": [
-			{"stage": 0, "level": 1, "name": "Hearth Initiate", "desc": "Crimson tunic and bronze forearm wraps."},
-			{"stage": 1, "level": 2, "name": "Ironbark Squire", "desc": "Bark-plated shoulder guard and woven sash."},
-			{"stage": 2, "level": 3, "name": "Emberforged Knight", "desc": "Bronze-steel breastplate and ember cape."},
-			{"stage": 3, "level": 4, "name": "Sunshield Champion", "desc": "Gilded pauldrons and radiant rune tabard."},
-			{"stage": 4, "level": 5, "name": "Eternal Meridian Bulwark", "desc": "Sun-forged golden armor with runic shield aura."}
-		]
-	},
-	{
-		"id": "sera",
-		"name": "Sera",
-		"title": "Starweaver Mystic",
-		"profile": "A scholar of celestial Waystones who bends ambient resonance into dazzling starlight surges during combat.",
-		"personality": "Curious, calm, and deeply attuned to ancient lore.",
-		"accent_color": Color("#5a5096"),
-		"secondary_color": Color("#3d335c"),
-		"starting_level": 1,
-		"starting_power": 3.0,
-		"starting_speed": 3.0,
-		"stamina_capacity": 100.0,
-		"ability": {
-			"id": "astral_surge",
-			"name": "Astral Surge",
-			"category": "battle",
-			"category_label": "Battle Ability (Arcane Burst)",
-			"description": "Channels starlight through the equipped weapon to blast 40% of the enemy's temporary battle health in a radiant arc.",
-			"duration": 2.0,
-			"cooldown": 35.0,
-			"avoids_encounter": false,
-			"battle_damage_ratio": 0.40,
-			"alters_battle_outcome": false
-		},
-		"growth_stages": [
-			{"stage": 0, "level": 1, "name": "Stargazer Novice", "desc": "Indigo traveler robes with one orbiting star mote."},
-			{"stage": 1, "level": 2, "name": "Veil Apprentice", "desc": "Gold-hemmed cloak and twin celestial motes."},
-			{"stage": 2, "level": 3, "name": "Aether Conduit", "desc": "Runic sash, crescent mantle, and arcane ring."},
-			{"stage": 3, "level": 4, "name": "Astral Archmage", "desc": "Nebula mantle, star diadem, and tri-orb halo."},
-			{"stage": 4, "level": 5, "name": "Sovereign of the Meridian", "desc": "Celestial star-woven wings and golden crown halo."}
+			{"stage": 0, "level": 1, "name": "Nestling Scout", "desc": "Moss-feathered woodland fledgling."},
+			{"stage": 1, "level": 2, "name": "Canopy Watcher", "desc": "Keen-eyed forest owl of Whisperwood."},
+			{"stage": 2, "level": 3, "name": "Mistwing Strider", "desc": "Silent glider attuned to cavern echoes."},
+			{"stage": 3, "level": 4, "name": "Ruin Oracle", "desc": "Ancient owl guardian bearing golden plumage."},
+			{"stage": 4, "level": 5, "name": "Summit Elder Owl", "desc": "Celestial sage of the Enchanted Wilds."}
 		]
 	}
 ]
+
+const LEGACY_CHARACTER_ALIASES: Dictionary = {
+	"lyra": "orin",
+	"kaelen": "thorne",
+	"sera": "thorne"
+}
 
 const XP_LEVEL_MATRIX: Dictionary = {
 	1: {
@@ -414,8 +356,9 @@ func validate_weapon_hierarchy() -> bool:
 
 
 func get_character(char_id: String) -> Dictionary:
+	var resolved := String(LEGACY_CHARACTER_ALIASES.get(char_id, char_id))
 	for c in CHARACTERS:
-		if c["id"] == char_id:
+		if c["id"] == resolved:
 			return c
 	return CHARACTERS[0]
 

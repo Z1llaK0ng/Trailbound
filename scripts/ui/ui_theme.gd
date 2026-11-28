@@ -111,10 +111,9 @@ static func load_svg_texture(path: String) -> Texture2D:
 
 static func get_character_svg_path(char_id: String, stage: int) -> String:
 	var s := clampi(stage, 0, 4)
-	var png_path := "res://assets/art/characters/%s_stage_%d.png" % [char_id, s]
-	if ResourceLoader.exists(png_path):
-		return png_path
-	return "res://assets/svg/characters/%s_stage_%d.svg" % [char_id, s]
+	if char_id == "orin" or char_id == "lyra":
+		return "res://assets/art/ui/moss_owl.png"
+	return "res://assets/art/characters/thorne_stage_%d.png" % s
 
 
 static func get_enemy_svg_path(sprite_id: String) -> String:

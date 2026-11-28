@@ -18,7 +18,11 @@ config/name="Trailbound"
 config/description="Trailbound - A modern 2D walking-based adventure RPG built in Godot 4."
 run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://assets/svg/ui/app_icon.svg"
+config/icon="res://assets/art/characters/thorne_stage_2.png"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/trailbound_step_counter/plugin.cfg")
 
 [autoload]
 
@@ -38,6 +42,7 @@ window/handheld/orientation=1
 [input_devices]
 
 pointing/emulate_touch_from_mouse=true
+sensors/enable_accelerometer=true
 
 [rendering]
 

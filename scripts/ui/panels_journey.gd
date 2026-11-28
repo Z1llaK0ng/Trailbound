@@ -408,7 +408,7 @@ func _refresh_live_timers() -> void:
 	if _walk_controls_card.visible:
 		_trail_bar.value = GameState.trail_distance_progress
 		var sensor_live := GameState.step_tracker.is_sensor_available()
-		var mode_txt := "Hardware Sensor" if sensor_live else ("[SIM] Linked to Journey" if GameState.journey_step_link_enabled else "Manual / Sensor Only")
+		var mode_txt := GameState.step_tracker.get_sensor_source_label() if sensor_live else ("[SIM] Linked to Journey" if GameState.journey_step_link_enabled else "Manual / Sensor Only")
 		_step_link_lbl.text = "Steps: %d (Cell: %d/100) | %s" % [GameState.total_steps, GameState.cell_step_accumulator, mode_txt]
 		_step_link_toggle.visible = not sensor_live
 		_step_link_toggle.set_pressed_no_signal(GameState.journey_step_link_enabled)

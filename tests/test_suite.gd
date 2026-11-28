@@ -79,12 +79,26 @@ static func _test_step_and_energy_cells() -> Dictionary:
 	var after_spend := GameState.energy_cells
 	var rem_after_spend := GameState.cell_step_accumulator
 
-	var ok := (
+	# Verify orientation-independent Android accelerometer step detector rejects noise/spikes & counts rhythmic walking
+	var accel_tracker := StepTracker.new()
+	var stationary_steps := 0
+	for _i in range(20):
+		stationary_steps += accel_tracker._process_accelerometer_sample(9.81)
+	var walk_steps := 0
+	for k in range(5):
+		# Simulate rising->falling footstep cadence at ~0.5s intervals
+		accel_tracker._elapsed = float(k) * 0.50
+		walk_steps += accel_tracker._process_accelerometer_sample(9.81)
+		walk_steps += accel_tracker._process_accelerometer_sample(12.2)
+		walk_steps += accel_tracker._process_accelerometer_sample(9.9)
+
+	var ok: bool = (
 		c99 == 0 and rem99 == 99 and trail_99 >= 99.0
 		and c100 == 1 and rem100 == 0 and enc_triggered
 		and rem150 == 50
 		and c_cap == 20 and rem_cap == 0
 		and spent and after_spend == 19 and rem_after_spend == 0
+		and stationary_steps == 0 and walk_steps >= 3
 	)
 	return _make_case(
 		"22.1 Steps & Energy Cells (Cap 20, No Overflow)",
@@ -357,18 +371,14 @@ static func _test_chests_and_weapon_hierarchy() -> Dictionary:
 
 
 static func _test_character_abilities() -> Dictionary:
-	# Journey ability (Lyra: Phantom Veil)
-	GameState.new_game("lyra", 108, true)
+	# Journey ability (Orin: Phantom Veil)
+	GameState.new_game("orin", 108, true)
 	var battle_block := GameState.activate_ability("battle")
 	var journey_ok := GameState.activate_ability("journey")
 	var repeat_block := GameState.activate_ability("journey")
 
-	# Battle ability (Thorne: Grove Surge & Kaelen: Thousand Strikes)
+	# Battle ability (Thorne: Grove Surge)
 	GameState.new_game("thorne", 109, true)
-	var t_j_block := GameState.activate_ability("journey")
-	var t_b_ok := GameState.activate_ability("battle")
-
-	GameState.new_game("kaelen", 109, true)
 	var j_block := GameState.activate_ability("journey")
 	var b_ok := GameState.activate_ability("battle")
 
@@ -376,15 +386,13 @@ static func _test_character_abilities() -> Dictionary:
 		(not bool(battle_block["ok"]))
 		and bool(journey_ok["ok"])
 		and (not bool(repeat_block["ok"]))
-		and (not bool(t_j_block["ok"]))
-		and bool(t_b_ok["ok"])
 		and (not bool(j_block["ok"]))
 		and bool(b_ok["ok"])
 	)
 	return _make_case(
 		"22.8 Character Abilities, Contexts & Cooldowns",
-		"Lyra journey-only+cd, Kaelen battle-only",
-		"lyra(b=%s,j=%s,rep=%s) kaelen(j=%s,b=%s)" % [
+		"Orin journey-only+cd, Thorne battle-only",
+		"orin(b=%s,j=%s,rep=%s) thorne(j=%s,b=%s)" % [
 			str(battle_block["ok"]), str(journey_ok["ok"]), str(repeat_block["ok"]), str(j_block["ok"]), str(b_ok["ok"])
 		],
 		ok
