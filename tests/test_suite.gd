@@ -363,15 +363,21 @@ static func _test_character_abilities() -> Dictionary:
 	var journey_ok := GameState.activate_ability("journey")
 	var repeat_block := GameState.activate_ability("journey")
 
-	# Battle ability (Kaelen: Thousand Strikes)
+	# Battle ability (Thorne: Grove Surge & Kaelen: Thousand Strikes)
+	GameState.new_game("thorne", 109, true)
+	var t_j_block := GameState.activate_ability("journey")
+	var t_b_ok := GameState.activate_ability("battle")
+
 	GameState.new_game("kaelen", 109, true)
 	var j_block := GameState.activate_ability("journey")
 	var b_ok := GameState.activate_ability("battle")
 
-	var ok := (
+	var ok: bool = (
 		(not bool(battle_block["ok"]))
 		and bool(journey_ok["ok"])
 		and (not bool(repeat_block["ok"]))
+		and (not bool(t_j_block["ok"]))
+		and bool(t_b_ok["ok"])
 		and (not bool(j_block["ok"]))
 		and bool(b_ok["ok"])
 	)

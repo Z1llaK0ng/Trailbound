@@ -56,8 +56,8 @@ func _ready() -> void:
 
 
 func _build_ui() -> void:
-	# 1. Animated Modern 2D World Stage
-	var stage_card := UiTheme.make_card(Color("#0c162b"), UiTheme.BORDER_SUBTLE, 0)
+	# 1. Animated Hand-Painted 2D World Stage
+	var stage_card := UiTheme.make_card(UiTheme.BG_CARD_DARK, UiTheme.BORDER_SUBTLE, 0)
 	add_child(stage_card)
 	world_stage = WorldStage.new()
 	stage_card.add_child(world_stage)
@@ -69,7 +69,7 @@ func _build_ui() -> void:
 	obj_box.add_theme_constant_override("separation", 6)
 	obj_card.add_child(obj_box)
 
-	_location_header_lbl = UiTheme.make_label("", 17, UiTheme.ACCENT_CYAN, true)
+	_location_header_lbl = UiTheme.make_label("", 17, UiTheme.ACCENT_EMERALD, true)
 	obj_box.add_child(_location_header_lbl)
 
 	_objective_lbl = UiTheme.make_label("", 14, UiTheme.TEXT_PRIMARY)
@@ -82,7 +82,7 @@ func _build_ui() -> void:
 	_trail_bar.max_value = 100.0
 	_trail_bar.show_percentage = false
 	_trail_bar.custom_minimum_size = Vector2(0, 12)
-	UiTheme.style_progress_bar(_trail_bar, UiTheme.ACCENT_CYAN)
+	UiTheme.style_progress_bar(_trail_bar, UiTheme.ACCENT_EMERALD)
 	obj_box.add_child(_trail_bar)
 
 	# 3. Minimal-Interaction Walking Controls
@@ -96,12 +96,15 @@ func _build_ui() -> void:
 	step_bar_row.add_theme_constant_override("separation", 8)
 	wc_box.add_child(step_bar_row)
 
-	_step_link_lbl = UiTheme.make_label("", 13, UiTheme.ACCENT_AMBER, true)
+	_step_link_lbl = UiTheme.make_label("", 13, UiTheme.TEXT_PRIMARY, true)
 	_step_link_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	step_bar_row.add_child(_step_link_lbl)
 
 	_step_link_toggle = CheckButton.new()
 	_step_link_toggle.text = "Link [SIM] Steps"
+	_step_link_toggle.add_theme_color_override("font_color", UiTheme.TEXT_PRIMARY)
+	_step_link_toggle.add_theme_color_override("font_hover_color", UiTheme.TEXT_PRIMARY)
+	_step_link_toggle.add_theme_color_override("font_pressed_color", UiTheme.TEXT_PRIMARY)
 	_step_link_toggle.toggled.connect(func(on: bool): GameState.journey_step_link_enabled = on; GameState.save_game(); refresh())
 	step_bar_row.add_child(_step_link_toggle)
 
@@ -145,7 +148,7 @@ func _build_ui() -> void:
 	row2.add_child(_scout_now_btn)
 
 	# 4. Non-Combat Obstacle Card
-	_obstacle_card = UiTheme.make_card(Color("#152923"), UiTheme.ACCENT_EMERALD, 14)
+	_obstacle_card = UiTheme.make_card(Color("#ebf3df"), UiTheme.ACCENT_EMERALD, 14)
 	_obstacle_card.visible = false
 	add_child(_obstacle_card)
 	var ob_box := VBoxContainer.new()
@@ -177,7 +180,7 @@ func _build_ui() -> void:
 	ob_btns.add_child(_obs_avoid_btn)
 
 	# 5. Combat Encounter Decision Card
-	_encounter_card = UiTheme.make_card(Color("#271622"), UiTheme.ACCENT_CORAL, 14)
+	_encounter_card = UiTheme.make_card(Color("#f6e8e1"), UiTheme.ACCENT_CORAL, 14)
 	_encounter_card.visible = false
 	add_child(_encounter_card)
 	var en_box := VBoxContainer.new()
@@ -240,7 +243,7 @@ func _build_ui() -> void:
 	en_box.add_child(_enc_ability_btn)
 
 	# 6. Hiding Panel (Part 8)
-	_hiding_card = UiTheme.make_card(Color("#172033"), UiTheme.ACCENT_AMBER, 14)
+	_hiding_card = UiTheme.make_card(Color("#efe5ca"), UiTheme.ACCENT_AMBER, 14)
 	_hiding_card.visible = false
 	add_child(_hiding_card)
 	var h_box := VBoxContainer.new()
@@ -282,7 +285,7 @@ func _build_ui() -> void:
 	h_btns.add_child(_hide_confront_btn)
 
 	# 7. Resting Panel (Part 9)
-	_resting_card = UiTheme.make_card(Color("#241b12"), UiTheme.ACCENT_AMBER, 14)
+	_resting_card = UiTheme.make_card(Color("#f4e8ce"), UiTheme.ACCENT_AMBER, 14)
 	_resting_card.visible = false
 	add_child(_resting_card)
 	var r_box := VBoxContainer.new()

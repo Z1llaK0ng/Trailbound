@@ -52,7 +52,7 @@ func _build_ui() -> void:
 
 	var bg := ColorRect.new()
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.color = Color(0.04, 0.07, 0.13, 0.96)
+	bg.color = Color(0.06, 0.14, 0.11, 0.96)
 	add_child(bg)
 
 	var margin := MarginContainer.new()
@@ -68,22 +68,22 @@ func _build_ui() -> void:
 	margin.add_child(root)
 
 	# Header Card
-	var header_card := UiTheme.make_card(UiTheme.BG_CARD, UiTheme.ACCENT_CYAN, 14)
+	var header_card := UiTheme.make_card(UiTheme.BG_HUD, UiTheme.BORDER_SUBTLE, 14)
 	root.add_child(header_card)
 	var h_box := VBoxContainer.new()
 	h_box.add_theme_constant_override("separation", 6)
 	header_card.add_child(h_box)
 
-	_title_lbl = UiTheme.make_label("BATTLE ARENA", 22, UiTheme.TEXT_PRIMARY, true)
+	_title_lbl = UiTheme.make_label("BATTLE ARENA", 22, UiTheme.TEXT_LIGHT, true)
 	_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	h_box.add_child(_title_lbl)
 
-	_energy_status_lbl = UiTheme.make_label("", 15, UiTheme.ACCENT_AMBER, false)
+	_energy_status_lbl = UiTheme.make_label("", 15, UiTheme.ACCENT_GOLD, false)
 	_energy_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	h_box.add_child(_energy_status_lbl)
 
 	# Arena Stage
-	var arena_frame := UiTheme.make_card(Color("#0c162b"), UiTheme.BORDER_SUBTLE, 0)
+	var arena_frame := UiTheme.make_card(UiTheme.BG_CARD_DARK, UiTheme.BORDER_SUBTLE, 0)
 	arena_frame.custom_minimum_size = Vector2(0, 360)
 	arena_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(arena_frame)
@@ -175,7 +175,7 @@ func _build_ui() -> void:
 	ctrl_box.add_child(_ability_btn)
 
 	# Result Overlay Card
-	_result_overlay = UiTheme.make_card(Color("#0f172a"), UiTheme.ACCENT_EMERALD, 18)
+	_result_overlay = UiTheme.make_card(UiTheme.BG_CARD, UiTheme.ACCENT_EMERALD, 18)
 	_result_overlay.visible = false
 	root.add_child(_result_overlay)
 	var res_box := VBoxContainer.new()
@@ -237,7 +237,7 @@ func start_battle(enemy_data: Dictionary, forced_by_detection: bool = false) -> 
 		req,
 		"SUFFICIENT" if _will_win else "INSUFFICIENT"
 	]
-	_energy_status_lbl.add_theme_color_override("font_color", UiTheme.ACCENT_EMERALD if _will_win else UiTheme.ACCENT_CORAL)
+	_energy_status_lbl.add_theme_color_override("font_color", UiTheme.ACCENT_GOLD if _will_win else Color("#fca5a5"))
 
 	_combat_log_lbl.text = "Auto-battle engaged! Power %.1f%s" % [
 		GameState.power,
@@ -406,10 +406,10 @@ func _complete_battle() -> void:
 
 	if bool(_result["won"]):
 		_enemy_hp = 0.0
-		_result_overlay.add_theme_stylebox_override("panel", UiTheme.make_panel_style(Color("#0f172a"), UiTheme.ACCENT_EMERALD, 18, 2, 16))
+		_result_overlay.add_theme_stylebox_override("panel", UiTheme.make_panel_style(UiTheme.BG_CARD, UiTheme.ACCENT_EMERALD, 18, 2, 16))
 		_result_title_lbl.text = "VICTORY!"
 		_result_title_lbl.add_theme_color_override("font_color", UiTheme.ACCENT_EMERALD)
-		UiTheme.style_button(_continue_btn, Color("#059669"))
+		UiTheme.style_button(_continue_btn, Color("#247a4f"))
 
 		var lines: Array[String] = [
 			"Defeated %s!" % String(_result["enemy_name"]),
@@ -425,10 +425,10 @@ func _complete_battle() -> void:
 		_result_body_lbl.text = "\n".join(lines)
 	else:
 		_player_hp = 0.0
-		_result_overlay.add_theme_stylebox_override("panel", UiTheme.make_panel_style(Color("#1f1018"), UiTheme.ACCENT_CORAL, 18, 2, 16))
+		_result_overlay.add_theme_stylebox_override("panel", UiTheme.make_panel_style(Color("#f8e6e2"), UiTheme.ACCENT_CORAL, 18, 2, 16))
 		_result_title_lbl.text = "DEFEATED"
 		_result_title_lbl.add_theme_color_override("font_color", UiTheme.ACCENT_CORAL)
-		UiTheme.style_button(_continue_btn, Color("#be123c"))
+		UiTheme.style_button(_continue_btn, Color("#9f2c2c"))
 
 		var lines: Array[String] = [
 			"Your %d Energy Cells were below %s's requirement (%d)." % [
@@ -464,12 +464,20 @@ class _ArenaDrawLayer extends Control:
 			return
 		var loc := GameData.get_location(GameState.current_location_index)
 		var accent: Color = loc["accent_color"]
+		var bg_tex := UiTheme.get_biome_bg_texture(GameState.current_location_index)
 
-		# Arena floor & spotlight
-		draw_rect(Rect2(0, h * 0.66, w, h * 0.34), Color(0.08, 0.13, 0.22, 0.95))
-		draw_line(Vector2(0, h * 0.66), Vector2(w, h * 0.66), Color(accent.r, accent.g, accent.b, 0.45), 3.0)
-		draw_circle(Vector2(w * 0.25, h * 0.72), 68.0, Color(accent.r, accent.g, accent.b, 0.10))
-		draw_circle(Vector2(w * 0.75, h * 0.72), 74.0, Color(0.95, 0.25, 0.35, 0.10))
+		if bg_tex != null:
+			var tsz := bg_tex.get_size()
+			var sc_cov := maxf(w / tsz.x, h / tsz.y)
+			var dw := tsz.x * sc_cov
+			var dh := tsz.y * sc_cov
+			draw_texture_rect(bg_tex, Rect2((w - dw) * 0.5, (h - dh) * 0.5, dw, dh), false)
+			draw_rect(Rect2(0, 0, w, h), Color(0.05, 0.10, 0.08, 0.36))
+		else:
+			draw_rect(Rect2(0, h * 0.66, w, h * 0.34), Color(0.08, 0.18, 0.14, 0.95))
+
+		draw_circle(Vector2(w * 0.25, h * 0.72), 68.0, Color(accent.r, accent.g, accent.b, 0.18))
+		draw_circle(Vector2(w * 0.75, h * 0.72), 74.0, Color(0.95, 0.30, 0.25, 0.18))
 
 		# Slash / impact arcs over enemy
 		var target := Vector2(w * 0.74, h * 0.50)

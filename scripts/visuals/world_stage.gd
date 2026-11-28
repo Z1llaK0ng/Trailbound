@@ -1,9 +1,9 @@
 extends Control
 class_name WorldStage
-## Modern 2D layered atmospheric canvas for Trailbound's journey viewport.
-## Renders parallax hills, biome lighting, ambient motes, trail path, Waystone,
-## character stride animation (linked to Speed), invisibility, hiding, resting,
-## and obstacle clearing animations.
+## Hand-painted 2D biome viewport for Trailbound: The Enchanted Wilds.
+## Renders the current biome painting with gentle parallax drift, floating fireflies/motes,
+## friendly Moss Owl companion, speed-scaled character stride, obstacle & enemy sprites,
+## hiding cover, and resting campfire glow.
 
 var _scroll_offset: float = 0.0
 var _anim_time: float = 0.0
@@ -11,22 +11,42 @@ var _motes: Array[Dictionary] = []
 var _obstacle_anim_timer: float = 0.0
 var _obstacle_anim_type: String = ""
 
+var _bg_tex: Texture2D
+var _bg_loc_index: int = -1
+
+var _owl_sprite: TextureRect
 var _char_sprite: TextureRect
 var _weapon_sprite: TextureRect
+var _obstacle_sprite: TextureRect
 var _enemy_preview_sprite: TextureRect
+var _state_pill: PanelContainer
 var _state_badge: Label
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(0, 265)
+	custom_minimum_size = Vector2(0, 290)
 	clip_contents = true
 	_init_motes()
+
+	_owl_sprite = TextureRect.new()
+	_owl_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_owl_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_owl_sprite.size = Vector2(68, 68)
+	_owl_sprite.texture = UiTheme.get_companion_owl_texture()
+	add_child(_owl_sprite)
+
+	_obstacle_sprite = TextureRect.new()
+	_obstacle_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_obstacle_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_obstacle_sprite.size = Vector2(124, 124)
+	_obstacle_sprite.visible = false
+	add_child(_obstacle_sprite)
 
 	_char_sprite = TextureRect.new()
 	_char_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_char_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_char_sprite.custom_minimum_size = Vector2(128, 128)
-	_char_sprite.size = Vector2(128, 128)
+	_char_sprite.custom_minimum_size = Vector2(144, 144)
+	_char_sprite.size = Vector2(144, 144)
 	add_child(_char_sprite)
 
 	_weapon_sprite = TextureRect.new()
@@ -38,13 +58,15 @@ func _ready() -> void:
 	_enemy_preview_sprite = TextureRect.new()
 	_enemy_preview_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_enemy_preview_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_enemy_preview_sprite.size = Vector2(116, 116)
+	_enemy_preview_sprite.size = Vector2(138, 138)
 	_enemy_preview_sprite.visible = false
 	add_child(_enemy_preview_sprite)
 
-	_state_badge = UiTheme.make_label("", 13, Color("#f8fafc"), true, false)
-	_state_badge.position = Vector2(14, 10)
-	add_child(_state_badge)
+	_state_pill = UiTheme.make_card(Color(0.08, 0.21, 0.17, 0.88), Color("#d4a656"), 8)
+	_state_pill.position = Vector2(12, 10)
+	add_child(_state_pill)
+	_state_badge = UiTheme.make_label("", 13, UiTheme.TEXT_LIGHT, true, false)
+	_state_pill.add_child(_state_badge)
 
 	GameState.steps_recorded.connect(_on_steps_recorded)
 	refresh_visuals()
@@ -61,11 +83,11 @@ func _init_motes() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4242
 	_motes.clear()
-	for i in range(22):
+	for i in range(24):
 		_motes.append({
 			"x": rng.randf(),
 			"y": rng.randf_range(0.08, 0.85),
-			"r": rng.randf_range(2.0, 5.2),
+			"r": rng.randf_range(2.2, 5.0),
 			"spd": rng.randf_range(0.02, 0.08),
 			"phase": rng.randf_range(0.0, TAU)
 		})
@@ -79,6 +101,10 @@ func play_obstacle_action(obs_type: String) -> void:
 func refresh_visuals() -> void:
 	if not is_inside_tree() or _char_sprite == null:
 		return
+	if _bg_loc_index != GameState.current_location_index or _bg_tex == null:
+		_bg_loc_index = GameState.current_location_index
+		_bg_tex = UiTheme.get_biome_bg_texture(_bg_loc_index)
+
 	var char_path := UiTheme.get_character_svg_path(GameState.selected_character_id, GameState.growth_stage)
 	_char_sprite.texture = UiTheme.load_svg_texture(char_path)
 
@@ -88,7 +114,15 @@ func refresh_visuals() -> void:
 	else:
 		_weapon_sprite.visible = false
 
-	# Enemy preview during encounter or hiding
+	_owl_sprite.visible = (GameState.current_location_index == 0 and GameState.active_state != "hiding")
+
+	if GameState.active_state == "encounter" and GameState.pending_encounter.get("kind", "") == "obstacle":
+		var ob_sp := String(GameState.pending_encounter["data"].get("sprite_id", "fallen_tree"))
+		_obstacle_sprite.texture = UiTheme.get_obstacle_texture(ob_sp)
+		_obstacle_sprite.visible = (_obstacle_sprite.texture != null)
+	else:
+		_obstacle_sprite.visible = false
+
 	if GameState.active_state == "encounter" and GameState.pending_encounter.get("kind", "") == "enemy":
 		var sp := String(GameState.pending_encounter["data"].get("sprite_id", ""))
 		_enemy_preview_sprite.texture = UiTheme.load_svg_texture(UiTheme.get_enemy_svg_path(sp))
@@ -112,7 +146,7 @@ func _process(delta: float) -> void:
 	var anim_scale := float(speed_tier["anim_scale"])
 
 	if GameState.active_state == "traveling":
-		_scroll_offset += delta * 68.0 * anim_scale
+		_scroll_offset += delta * 52.0 * anim_scale
 
 	_update_actor_transforms(anim_scale)
 	queue_redraw()
@@ -124,7 +158,7 @@ func _update_actor_transforms(anim_scale: float) -> void:
 	if w <= 10.0 or h <= 10.0:
 		return
 
-	var base_y := h * 0.44
+	var base_y := h * 0.42
 	var base_x := w * 0.22
 	var bob := sin(_anim_time * 3.0) * 2.5
 	var tilt := 0.0
@@ -136,28 +170,28 @@ func _update_actor_transforms(anim_scale: float) -> void:
 	match GameState.active_state:
 		"traveling":
 			bob = abs(sin(_anim_time * 5.2 * anim_scale)) * -10.0
-			tilt = 0.06 * anim_scale
+			tilt = 0.05 * anim_scale
 			_state_badge.text = "%s (Speed %.0f)" % [GameData.get_speed_tier(GameState.speed)["label"], GameState.speed]
 		"hiding":
-			base_x = w * 0.16
-			base_y = h * 0.50
+			base_x = w * 0.14
+			base_y = h * 0.48
 			bob = sin(_anim_time * 2.0) * 1.5
 			alpha = minf(alpha, 0.65)
 			_state_badge.text = "HIDING IN COVER"
 		"resting":
-			base_x = w * 0.25
-			base_y = h * 0.48
+			base_x = w * 0.24
+			base_y = h * 0.45
 			bob = sin(_anim_time * 1.8) * 1.8
 			_state_badge.text = "RESTING AT CAMPFIRE"
 		"encounter":
-			_state_badge.text = "ENCOUNTER!"
+			_state_badge.text = "TRAIL ENCOUNTER"
 		_:
-			_state_badge.text = GameData.get_location(GameState.current_location_index)["name"]
+			_state_badge.text = String(GameData.get_location(GameState.current_location_index)["name"])
 
 	if _obstacle_anim_timer > 0.0:
 		var t := 1.0 - (_obstacle_anim_timer / 0.75)
 		if _obstacle_anim_type == "jump":
-			bob -= sin(t * PI) * 48.0
+			bob -= sin(t * PI) * 50.0
 		elif _obstacle_anim_type == "dodge":
 			base_x += sin(t * TAU) * 18.0
 		else:
@@ -167,15 +201,21 @@ func _update_actor_transforms(anim_scale: float) -> void:
 	_char_sprite.rotation = tilt
 	_char_sprite.modulate = Color(1, 1, 1, alpha)
 
-	_weapon_sprite.position = _char_sprite.position + Vector2(78, 34 + bob * 0.3)
-	_weapon_sprite.rotation = tilt + 0.15 * sin(_anim_time * 2.5)
+	_weapon_sprite.position = _char_sprite.position + Vector2(98, 44 + bob * 0.25)
+	_weapon_sprite.rotation = tilt + 0.12 * sin(_anim_time * 2.5)
 	_weapon_sprite.modulate = Color(1, 1, 1, alpha)
 
+	if _owl_sprite.visible:
+		_owl_sprite.position = Vector2(w * 0.07, h * 0.22 + sin(_anim_time * 2.4) * 5.0)
+
+	if _obstacle_sprite.visible:
+		_obstacle_sprite.position = Vector2(w * 0.62, h * 0.49)
+
 	if _enemy_preview_sprite.visible:
-		var enemy_x := w * 0.68
+		var enemy_x := w * 0.64
 		if GameState.active_state == "hiding":
-			enemy_x = w * 0.64 + sin(_anim_time * 1.4) * 32.0
-		_enemy_preview_sprite.position = Vector2(enemy_x, h * 0.44 + sin(_anim_time * 3.0) * 4.0)
+			enemy_x = w * 0.60 + sin(_anim_time * 1.4) * 28.0
+		_enemy_preview_sprite.position = Vector2(enemy_x, h * 0.42 + sin(_anim_time * 3.0) * 4.0)
 
 
 func _draw() -> void:
@@ -185,97 +225,65 @@ func _draw() -> void:
 		return
 
 	var loc := GameData.get_location(GameState.current_location_index)
-	var sky_top: Color = loc["sky_top"]
-	var sky_bot: Color = loc["sky_bottom"]
-	var hill_far: Color = loc["hill_far"]
-	var hill_near: Color = loc["hill_near"]
-	var ground_col: Color = loc["ground_color"]
 	var accent: Color = loc["accent_color"]
 
-	# 1. Sky gradient (smooth multi-band polygon)
-	var sky_pts := PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, h * 0.78), Vector2(0, h * 0.78)])
-	var sky_cols := PackedColorArray([sky_top, sky_top, sky_bot, sky_bot])
-	draw_polygon(sky_pts, sky_cols)
+	# 1. Hand-painted biome backdrop (aspect-cover + gentle horizontal pan)
+	if _bg_tex != null:
+		var tex_sz := _bg_tex.get_size()
+		var scale_cover := maxf((w * 1.08) / tex_sz.x, h / tex_sz.y)
+		var draw_w := tex_sz.x * scale_cover
+		var draw_h := tex_sz.y * scale_cover
+		var max_pan := maxf(0.0, draw_w - w)
+		var pan_t := 0.5 + 0.5 * sin(_scroll_offset * 0.008)
+		var dx := -max_pan * pan_t
+		var dy := (h - draw_h) * 0.5
+		draw_texture_rect(_bg_tex, Rect2(dx, dy, draw_w, draw_h), false)
+		# Soft bottom grounding vignette
+		draw_rect(Rect2(0, h * 0.72, w, h * 0.28), Color(0.06, 0.11, 0.09, 0.24))
+	else:
+		var sky_top: Color = loc["sky_top"]
+		var sky_bot: Color = loc["sky_bottom"]
+		draw_polygon(
+			PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, h), Vector2(0, h)]),
+			PackedColorArray([sky_top, sky_top, sky_bot, sky_bot])
+		)
 
-	# 2. Celestial sun/moon glow
-	var orb_pos := Vector2(w * 0.80, h * 0.22)
-	draw_circle(orb_pos, 46.0, Color(accent.r, accent.g, accent.b, 0.12))
-	draw_circle(orb_pos, 24.0, Color(1.0, 0.96, 0.8, 0.30))
+	# 2. Ground shadows under characters
+	draw_circle(Vector2(w * 0.22 + 72.0, h * 0.87), 34.0, Color(0, 0, 0, 0.25))
+	if _enemy_preview_sprite.visible:
+		draw_circle(_enemy_preview_sprite.position + Vector2(68.0, 124.0), 36.0, Color(0, 0, 0, 0.28))
 
-	# 3. Parallax distant mountains / hills
-	_draw_hill_layer(w, h, 0.56, 34.0, _scroll_offset * 0.25, hill_far, 0.009)
-	_draw_hill_layer(w, h, 0.67, 26.0, _scroll_offset * 0.55 + 110.0, hill_near, 0.013)
-
-	# 4. Biome Waystone silhouette on horizon
-	var ws_x := fmod(w * 0.85 - fmod(_scroll_offset * 0.4, w * 1.2) + w * 1.2, w * 1.2) - 40.0
-	var ws_y := h * 0.66
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(ws_x - 14, ws_y),
-		Vector2(ws_x - 8, ws_y - 44),
-		Vector2(ws_x, ws_y - 56),
-		Vector2(ws_x + 8, ws_y - 44),
-		Vector2(ws_x + 14, ws_y)
-	]), Color(0.08, 0.12, 0.20, 0.65))
-	draw_circle(Vector2(ws_x, ws_y - 34), 6.0, Color(accent.r, accent.g, accent.b, 0.65 + 0.25 * sin(_anim_time * 3.0)))
-
-	# 5. Foreground ground & trail path
-	draw_rect(Rect2(0, h * 0.74, w, h * 0.26), ground_col)
-	draw_rect(Rect2(0, h * 0.81, w, 18.0), ground_col.lightened(0.18))
-	# Stepping stones moving along path
-	for i in range(9):
-		var sx := fmod(float(i) * (w / 7.0) - fmod(_scroll_offset, w / 7.0) + w, w + 40.0) - 20.0
-		draw_circle(Vector2(sx, h * 0.85), 5.0, ground_col.lightened(0.32))
-
-	# 6. Ambient atmospheric particles (pollen / mist / embers / starlight)
+	# 3. Ambient fireflies / crystal sparks / sun motes
 	for m in _motes:
 		var mx := fmod(float(m["x"]) * w + _anim_time * float(m["spd"]) * 120.0, w)
-		var my := float(m["y"]) * h + sin(_anim_time * 1.5 + float(m["phase"])) * 8.0
-		draw_circle(Vector2(mx, my), float(m["r"]), Color(accent.r, accent.g, accent.b, 0.45))
+		var my := float(m["y"]) * h + sin(_anim_time * 1.6 + float(m["phase"])) * 8.0
+		var glow := 0.35 + 0.25 * sin(_anim_time * 3.0 + float(m["phase"]))
+		draw_circle(Vector2(mx, my), float(m["r"]) * 1.8, Color(accent.r, accent.g, accent.b, glow * 0.35))
+		draw_circle(Vector2(mx, my), float(m["r"]) * 0.85, Color(1.0, 0.96, 0.72, glow))
 
-	# 7. Speed lines when jogging/sprinting while traveling
+	# 4. Speed lines when jogging/sprinting
 	if GameState.active_state == "traveling" and GameState.speed >= 6.0:
 		for l in range(4):
 			var ly := h * (0.48 + float(l) * 0.08)
-			var lx := w * 0.14 - fmod(_anim_time * 240.0 + float(l) * 35.0, 90.0)
-			draw_line(Vector2(lx, ly), Vector2(lx + 28.0, ly), Color(1, 1, 1, 0.32), 2.5)
+			var lx := w * 0.12 - fmod(_anim_time * 240.0 + float(l) * 35.0, 90.0)
+			draw_line(Vector2(lx, ly), Vector2(lx + 28.0, ly), Color(1, 0.96, 0.82, 0.42), 2.5)
 
-	# 8. Obstacle prop on path when an obstacle encounter is pending
-	if GameState.active_state == "encounter" and GameState.pending_encounter.get("kind", "") == "obstacle":
-		var ox := w * 0.68
-		var oy := h * 0.77
-		draw_circle(Vector2(ox, oy - 12), 26.0, Color("#78350f"))
-		draw_circle(Vector2(ox + 18, oy - 6), 18.0, Color("#92400e"))
-		draw_rect(Rect2(ox - 34, oy - 18, 68, 20), Color("#451a03"))
-
-	# 9. Hiding bush cover in front of character
+	# 5. Hiding foliage cover
 	if GameState.active_state == "hiding":
-		var bx := w * 0.25
-		var by := h * 0.76
-		draw_circle(Vector2(bx - 24, by - 12), 28.0, ground_col.lightened(0.15))
-		draw_circle(Vector2(bx + 16, by - 16), 34.0, ground_col.lightened(0.22))
-		draw_circle(Vector2(bx + 46, by - 10), 24.0, ground_col.lightened(0.12))
+		var bx := w * 0.23
+		var by := h * 0.79
+		draw_circle(Vector2(bx - 22, by - 12), 28.0, Color("#1d4d3a"))
+		draw_circle(Vector2(bx + 18, by - 18), 34.0, Color("#246349"))
+		draw_circle(Vector2(bx + 48, by - 10), 24.0, Color("#1a4232"))
 
-	# 10. Resting campfire glow
+	# 6. Resting campfire glow
 	if GameState.active_state == "resting":
 		var fx := w * 0.50
-		var fy := h * 0.77
-		draw_circle(Vector2(fx, fy - 12), 28.0 + sin(_anim_time * 7.0) * 4.0, Color(1.0, 0.55, 0.1, 0.25))
+		var fy := h * 0.81
+		draw_circle(Vector2(fx, fy - 14), 30.0 + sin(_anim_time * 7.0) * 4.0, Color(1.0, 0.58, 0.14, 0.30))
 		draw_colored_polygon(PackedVector2Array([
 			Vector2(fx - 12, fy), Vector2(fx, fy - 28 - sin(_anim_time * 9.0) * 4.0), Vector2(fx + 12, fy)
 		]), Color("#fb923c"))
 		draw_colored_polygon(PackedVector2Array([
 			Vector2(fx - 6, fy), Vector2(fx, fy - 16), Vector2(fx + 6, fy)
 		]), Color("#fde047"))
-
-
-func _draw_hill_layer(w: float, h: float, base_ratio: float, amp: float, phase: float, col: Color, freq: float) -> void:
-	var pts := PackedVector2Array()
-	var step := 28.0
-	var x := 0.0
-	while x <= w + step:
-		var y := h * base_ratio - sin((x + phase) * freq) * amp - cos((x + phase) * freq * 0.5) * (amp * 0.5)
-		pts.append(Vector2(x, y))
-		x += step
-	pts.append(Vector2(w + step, h))
-	pts.append(Vector2(0, h))
-	draw_polygon(pts, PackedColorArray([col]))

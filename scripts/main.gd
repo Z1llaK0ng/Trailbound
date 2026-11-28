@@ -97,28 +97,32 @@ func _build_title_screen() -> void:
 	_screen_title.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_screen_title)
 
-	var card := UiTheme.make_card(UiTheme.BG_CARD, UiTheme.ACCENT_CYAN, 24)
+	var card := UiTheme.make_card(UiTheme.BG_CARD, UiTheme.BORDER_SUBTLE, 24)
 	card.custom_minimum_size = Vector2(400, 0)
 	_screen_title.add_child(card)
 
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 16)
+	vb.add_theme_constant_override("separation", 14)
 	card.add_child(vb)
 
 	var icon := TextureRect.new()
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.custom_minimum_size = Vector2(128, 128)
-	icon.texture = UiTheme.load_svg_texture("res://assets/svg/ui/app_icon.svg")
+	icon.custom_minimum_size = Vector2(148, 148)
+	icon.texture = UiTheme.load_svg_texture(UiTheme.get_character_svg_path("thorne", 2))
 	vb.add_child(icon)
 
 	var title := UiTheme.make_label("TRAILBOUND", 38, UiTheme.TEXT_PRIMARY, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(title)
 
+	var subtitle := UiTheme.make_label("THE ENCHANTED WILDS", 15, UiTheme.ACCENT_AMBER, true)
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(subtitle)
+
 	var sub := UiTheme.make_label(
-		"Walk the real world. Charge Resonance Energy Cells. Evolve across four realms of Aethelgard.",
-		16, UiTheme.TEXT_MUTED
+		"A 2D fantasy adventure where walking fuels your journey through enchanted wilds, ancient ruins, and mystical creatures.",
+		15, UiTheme.TEXT_MUTED
 	)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(sub)
@@ -126,14 +130,14 @@ func _build_title_screen() -> void:
 	_continue_btn = Button.new()
 	_continue_btn.text = "Continue Journey"
 	_continue_btn.custom_minimum_size = Vector2(0, 54)
-	UiTheme.style_button(_continue_btn, Color("#059669"))
+	UiTheme.style_button(_continue_btn, Color("#247a4f"))
 	_continue_btn.pressed.connect(_on_continue_journey_pressed)
 	vb.add_child(_continue_btn)
 
 	var new_btn := Button.new()
 	new_btn.text = "Start New Journey"
 	new_btn.custom_minimum_size = Vector2(0, 54)
-	UiTheme.style_button(new_btn, Color("#0284c7"))
+	UiTheme.style_button(new_btn, Color("#3a5a40"))
 	new_btn.pressed.connect(_on_new_journey_pressed)
 	vb.add_child(new_btn)
 
@@ -248,11 +252,11 @@ func _build_char_select_screen() -> void:
 	outer.add_theme_constant_override("separation", 12)
 	_screen_char_select.add_child(outer)
 
-	var hdr := UiTheme.make_label("Choose Your Wayfarer", 26, UiTheme.TEXT_PRIMARY, true)
+	var hdr := UiTheme.make_label("Choose Your Wayfarer", 26, UiTheme.TEXT_LIGHT, true)
 	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	outer.add_child(hdr)
 
-	var sub := UiTheme.make_label("All characters begin at Level 1 (Power 3, Speed 3, Stamina 100, Energy Cells 0, XP 0). Each has a unique ability and 5-stage evolution.", 14, UiTheme.TEXT_MUTED)
+	var sub := UiTheme.make_label("All characters begin at Level 1 (Power 3, Speed 3, Stamina 100, Energy Cells 0, XP 0). Each has a unique ability and 5-stage evolution.", 14, Color("#d4e4dc"))
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	outer.add_child(sub)
 
@@ -349,7 +353,7 @@ func _build_game_shell() -> void:
 	hud_margin.add_theme_constant_override("margin_bottom", 8)
 	_screen_game.add_child(hud_margin)
 
-	var hud_card := UiTheme.make_card(UiTheme.BG_CARD, UiTheme.BORDER_SUBTLE, 10)
+	var hud_card := UiTheme.make_card(UiTheme.BG_HUD, UiTheme.BORDER_SUBTLE, 10)
 	hud_margin.add_child(hud_card)
 
 	var hud_vb := VBoxContainer.new()
@@ -360,27 +364,39 @@ func _build_game_shell() -> void:
 	top_row.add_theme_constant_override("separation", 10)
 	hud_vb.add_child(top_row)
 
+	var portrait_frame := UiTheme.make_card(Color("#0d221c"), UiTheme.ACCENT_GOLD, 3)
+	top_row.add_child(portrait_frame)
 	_hud_portrait = TextureRect.new()
 	_hud_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_hud_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_hud_portrait.custom_minimum_size = Vector2(48, 48)
-	top_row.add_child(_hud_portrait)
+	portrait_frame.add_child(_hud_portrait)
 
 	var name_col := VBoxContainer.new()
 	name_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_row.add_child(name_col)
-	_hud_name_lbl = UiTheme.make_label("", 15, UiTheme.TEXT_PRIMARY, true)
+	_hud_name_lbl = UiTheme.make_label("", 15, UiTheme.TEXT_LIGHT, true)
 	name_col.add_child(_hud_name_lbl)
-	_hud_stats_lbl = UiTheme.make_label("", 12, UiTheme.TEXT_MUTED)
+	_hud_stats_lbl = UiTheme.make_label("", 12, Color("#cbe0d6"))
 	name_col.add_child(_hud_stats_lbl)
 
 	var res_col := VBoxContainer.new()
 	res_col.alignment = BoxContainer.ALIGNMENT_END
 	top_row.add_child(res_col)
-	_hud_cells_lbl = UiTheme.make_label("Cells: 0/20", 14, UiTheme.ACCENT_CYAN, true, false)
+	var cell_row := HBoxContainer.new()
+	cell_row.alignment = BoxContainer.ALIGNMENT_END
+	cell_row.add_theme_constant_override("separation", 4)
+	res_col.add_child(cell_row)
+	var cell_icon := TextureRect.new()
+	cell_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	cell_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	cell_icon.custom_minimum_size = Vector2(20, 20)
+	cell_icon.texture = UiTheme.get_energy_cell_texture()
+	cell_row.add_child(cell_icon)
+	_hud_cells_lbl = UiTheme.make_label("0/20", 14, UiTheme.ACCENT_GOLD, true, false)
 	_hud_cells_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	res_col.add_child(_hud_cells_lbl)
-	_hud_steps_lbl = UiTheme.make_label("Steps: 0", 12, UiTheme.ACCENT_AMBER, false, false)
+	cell_row.add_child(_hud_cells_lbl)
+	_hud_steps_lbl = UiTheme.make_label("Steps: 0", 12, Color("#a8d4f7"), false, false)
 	_hud_steps_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	res_col.add_child(_hud_steps_lbl)
 
@@ -391,25 +407,25 @@ func _build_game_shell() -> void:
 	var xp_box := VBoxContainer.new()
 	xp_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bars_row.add_child(xp_box)
-	_hud_xp_lbl = UiTheme.make_label("XP: 0 / 100", 12, UiTheme.ACCENT_VIOLET, true)
+	_hud_xp_lbl = UiTheme.make_label("XP: 0 / 100", 12, Color("#d4c5f9"), true)
 	xp_box.add_child(_hud_xp_lbl)
 	_hud_xp_bar = ProgressBar.new()
 	_hud_xp_bar.max_value = 100.0
 	_hud_xp_bar.show_percentage = false
 	_hud_xp_bar.custom_minimum_size = Vector2(0, 10)
-	UiTheme.style_progress_bar(_hud_xp_bar, UiTheme.ACCENT_VIOLET)
+	UiTheme.style_progress_bar(_hud_xp_bar, Color("#8b7cd9"))
 	xp_box.add_child(_hud_xp_bar)
 
 	var stam_box := VBoxContainer.new()
 	stam_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bars_row.add_child(stam_box)
-	_hud_stam_lbl = UiTheme.make_label("Stamina: 100%", 12, UiTheme.ACCENT_EMERALD, true)
+	_hud_stam_lbl = UiTheme.make_label("Stamina: 100%", 12, Color("#8ee3b6"), true)
 	stam_box.add_child(_hud_stam_lbl)
 	_hud_stam_bar = ProgressBar.new()
 	_hud_stam_bar.max_value = 100.0
 	_hud_stam_bar.show_percentage = false
 	_hud_stam_bar.custom_minimum_size = Vector2(0, 10)
-	UiTheme.style_progress_bar(_hud_stam_bar, UiTheme.ACCENT_EMERALD)
+	UiTheme.style_progress_bar(_hud_stam_bar, Color("#4ade80"))
 	stam_box.add_child(_hud_stam_bar)
 
 	var scroll := ScrollContainer.new()
@@ -446,7 +462,7 @@ func _build_game_shell() -> void:
 	_dev_panel.reset_save_requested.connect(_on_reset_save_requested)
 	stack.add_child(_dev_panel)
 
-	var nav_bg := UiTheme.make_card(Color("#0f172a"), UiTheme.BORDER_SUBTLE, 8)
+	var nav_bg := UiTheme.make_card(UiTheme.BG_NAV_WOOD, UiTheme.BORDER_SUBTLE, 8)
 	_screen_game.add_child(nav_bg)
 	var nav_row := HBoxContainer.new()
 	nav_row.add_theme_constant_override("separation", 6)
@@ -454,7 +470,7 @@ func _build_game_shell() -> void:
 
 	var tabs := [
 		{"id": "journey", "label": "Journey"},
-		{"id": "profile", "label": "Profile"},
+		{"id": "profile", "label": "Character"},
 		{"id": "inventory", "label": "Inventory"},
 		{"id": "quests", "label": "Quests"},
 		{"id": "dev", "label": "Dev/Sim"}
@@ -465,7 +481,7 @@ func _build_game_shell() -> void:
 		btn.text = String(t["label"])
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.custom_minimum_size = Vector2(0, 48)
-		UiTheme.style_button(btn, Color("#1e293b"))
+		UiTheme.style_button(btn, Color("#4e3322"))
 		btn.pressed.connect(_switch_tab.bind(tid))
 		nav_row.add_child(btn)
 		_tab_buttons[tid] = btn
@@ -481,7 +497,7 @@ func _switch_tab(tab_id: String) -> void:
 
 	for tid in _tab_buttons.keys():
 		var btn: Button = _tab_buttons[tid]
-		UiTheme.style_button(btn, Color("#0284c7") if tid == tab_id else Color("#1e293b"))
+		UiTheme.style_button(btn, Color("#247a4f") if tid == tab_id else Color("#4e3322"))
 
 	_refresh_all_game_ui()
 
@@ -501,7 +517,7 @@ func _make_modal_overlay(border: Color) -> Array:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	backdrop.add_child(center)
 
-	var card := UiTheme.make_card(Color("#0f172a"), border, 20)
+	var card := UiTheme.make_card(UiTheme.BG_CARD, border, 20)
 	card.custom_minimum_size = Vector2(400, 0)
 	center.add_child(card)
 	return [backdrop, card]
@@ -526,7 +542,7 @@ func _build_modals_and_toast() -> void:
 	ch_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ch_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	ch_icon.custom_minimum_size = Vector2(96, 96)
-	ch_icon.texture = UiTheme.load_svg_texture("res://assets/svg/ui/chest_locked.svg")
+	ch_icon.texture = UiTheme.get_chest_texture(false)
 	ch_vb.add_child(ch_icon)
 
 	ch_vb.add_child(UiTheme.make_label("Special Locked Chest Discovered!", 20, UiTheme.ACCENT_AMBER, true))
@@ -599,7 +615,7 @@ func _build_modals_and_toast() -> void:
 	cx_vb.add_child(cx_close)
 
 	# Toast banner
-	_toast_panel = UiTheme.make_card(Color("#0f172a"), UiTheme.ACCENT_CYAN, 10)
+	_toast_panel = UiTheme.make_card(UiTheme.BG_HUD, UiTheme.ACCENT_GOLD, 10)
 	_toast_panel.visible = false
 	_toast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toast_panel.set_anchors_preset(Control.PRESET_TOP_WIDE)
@@ -608,7 +624,7 @@ func _build_modals_and_toast() -> void:
 	_toast_panel.offset_top = 14.0
 	_toast_panel.offset_bottom = 60.0
 	add_child(_toast_panel)
-	_toast_lbl = UiTheme.make_label("", 14, UiTheme.TEXT_PRIMARY, true)
+	_toast_lbl = UiTheme.make_label("", 14, UiTheme.TEXT_LIGHT, true)
 	_toast_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast_panel.add_child(_toast_lbl)
 
@@ -616,12 +632,12 @@ func _build_modals_and_toast() -> void:
 func show_toast(message: String, kind: String = "info") -> void:
 	if GameState._headless_test_mode:
 		return
-	var border := UiTheme.ACCENT_CYAN
+	var border := UiTheme.ACCENT_GOLD
 	if kind == "success":
-		border = UiTheme.ACCENT_EMERALD
+		border = Color("#4ade80")
 	elif kind == "warning":
-		border = UiTheme.ACCENT_AMBER
-	_toast_panel.add_theme_stylebox_override("panel", UiTheme.make_panel_style(Color("#0f172a"), border, 12, 2, 10))
+		border = Color("#fbbf24")
+	_toast_panel.add_theme_stylebox_override("panel", UiTheme.make_panel_style(UiTheme.BG_HUD, border, 12, 2, 10))
 	_toast_lbl.text = message
 	_toast_panel.visible = true
 	_toast_timer = 3.2

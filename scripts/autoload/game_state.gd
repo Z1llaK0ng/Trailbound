@@ -23,7 +23,7 @@ var step_tracker = StepTrackerScript.new()
 
 # Core player & progression state
 var has_active_save: bool = false
-var selected_character_id: String = "lyra"
+var selected_character_id: String = "thorne"
 var intro_seen: bool = false
 var level: int = GameData.STARTING_LEVEL
 var highest_level_reached: int = GameData.STARTING_LEVEL
@@ -1004,7 +1004,7 @@ func delete_save() -> void:
 
 func serialize_state() -> Dictionary:
 	return {
-		"version": 1,
+		"version": 2,
 		"has_active_save": has_active_save,
 		"selected_character_id": selected_character_id,
 		"intro_seen": intro_seen,
@@ -1052,7 +1052,10 @@ func serialize_state() -> Dictionary:
 
 func deserialize_state(d: Dictionary) -> void:
 	has_active_save = bool(d.get("has_active_save", true))
-	selected_character_id = String(d.get("selected_character_id", "lyra"))
+	var save_ver := int(d.get("version", 1))
+	selected_character_id = String(d.get("selected_character_id", "thorne"))
+	if save_ver < 2:
+		selected_character_id = "thorne"
 	intro_seen = bool(d.get("intro_seen", false))
 	level = clampi(int(d.get("level", 1)), 1, GameData.MAX_LEVEL)
 	highest_level_reached = clampi(int(d.get("highest_level_reached", level)), 1, GameData.MAX_LEVEL)

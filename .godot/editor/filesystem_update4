@@ -1,8 +1,0 @@
-res://scripts/main.gd
-res://scripts/autoload/game_state.gd
-res://scripts/ui/panels_secondary.gd
-res://scripts/data/game_data.gd
-res://scripts/ui/panels_journey.gd
-res://tests/test_suite.gd
-res://scripts/systems/step_tracker.gd
-res://scripts/visuals/world_stage.gd

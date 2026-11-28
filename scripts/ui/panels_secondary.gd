@@ -107,8 +107,8 @@ class ProfilePanel extends VBoxContainer:
 		for st in ch["growth_stages"]:
 			var idx := int(st["stage"])
 			var unlocked := idx <= GameState.growth_stage
-			var border := UiTheme.ACCENT_EMERALD if idx == GameState.growth_stage else (UiTheme.BORDER_SUBTLE if unlocked else Color("#1e293b"))
-			var cell := UiTheme.make_card(UiTheme.BG_CARD_ALT if unlocked else Color("#0b1220"), border, 10)
+			var border := UiTheme.ACCENT_EMERALD if idx == GameState.growth_stage else (UiTheme.BORDER_SUBTLE if unlocked else Color("#9e947d"))
+			var cell := UiTheme.make_card(UiTheme.BG_CARD_ALT if unlocked else Color("#dfd5bc"), border, 10)
 			cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			_stages_grid.add_child(cell)
 			var vb := VBoxContainer.new()
@@ -119,7 +119,7 @@ class ProfilePanel extends VBoxContainer:
 			tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			tex.custom_minimum_size = Vector2(72, 72)
 			tex.texture = UiTheme.load_svg_texture(UiTheme.get_character_svg_path(GameState.selected_character_id, idx))
-			tex.modulate = Color.WHITE if unlocked else Color(0.35, 0.35, 0.45, 0.65)
+			tex.modulate = Color.WHITE if unlocked else Color(0.55, 0.52, 0.45, 0.55)
 			vb.add_child(tex)
 			vb.add_child(UiTheme.make_label("Lv %d: %s" % [int(st["level"]), String(st["name"])], 13, UiTheme.TEXT_PRIMARY if unlocked else UiTheme.TEXT_MUTED, true))
 			vb.add_child(UiTheme.make_label(String(st["desc"]), 12, UiTheme.TEXT_MUTED))
@@ -210,7 +210,7 @@ class InventoryPanel extends VBoxContainer:
 				tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 				tex.custom_minimum_size = Vector2(48, 48)
 				var unlocked := bool(ch["unlocked"])
-				tex.texture = UiTheme.load_svg_texture("res://assets/svg/ui/chest_unlocked.svg" if unlocked else "res://assets/svg/ui/chest_locked.svg")
+				tex.texture = UiTheme.get_chest_texture(unlocked)
 				row.add_child(tex)
 
 				var txt := "%s Chest (Tier %d)" % [String(ch["location_name"]), int(ch["tier"])]
@@ -349,7 +349,7 @@ class DevPanel extends VBoxContainer:
 	func _ready() -> void:
 		add_theme_constant_override("separation", 12)
 
-		var warn_card := UiTheme.make_card(Color("#291c0e"), UiTheme.ACCENT_AMBER, 14)
+		var warn_card := UiTheme.make_card(Color("#efe1bf"), UiTheme.ACCENT_AMBER, 14)
 		add_child(warn_card)
 		var warn_vb := VBoxContainer.new()
 		warn_vb.add_theme_constant_override("separation", 6)
@@ -369,6 +369,9 @@ class DevPanel extends VBoxContainer:
 		s_vb.add_child(_sensor_lbl)
 		_sensor_toggle = CheckButton.new()
 		_sensor_toggle.text = "Enable Hardware Accelerometer Step Sensor"
+		_sensor_toggle.add_theme_color_override("font_color", UiTheme.TEXT_PRIMARY)
+		_sensor_toggle.add_theme_color_override("font_hover_color", UiTheme.TEXT_PRIMARY)
+		_sensor_toggle.add_theme_color_override("font_pressed_color", UiTheme.TEXT_PRIMARY)
 		_sensor_toggle.toggled.connect(func(on: bool): GameState.sensor_tracking_enabled = on; GameState.save_game(); refresh())
 		s_vb.add_child(_sensor_toggle)
 
@@ -386,12 +389,15 @@ class DevPanel extends VBoxContainer:
 			var b := Button.new()
 			b.text = "+%d" % amt
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			UiTheme.style_button(b, Color("#0e7490"))
+			UiTheme.style_button(b, Color("#247a4f"))
 			b.pressed.connect(_on_sim_steps_pressed.bind(int(amt)))
 			sim_row.add_child(b)
 
 		_autowalk_toggle = CheckButton.new()
 		_autowalk_toggle.text = "Auto-Walk Simulator (2 simulated steps/sec)"
+		_autowalk_toggle.add_theme_color_override("font_color", UiTheme.TEXT_PRIMARY)
+		_autowalk_toggle.add_theme_color_override("font_hover_color", UiTheme.TEXT_PRIMARY)
+		_autowalk_toggle.add_theme_color_override("font_pressed_color", UiTheme.TEXT_PRIMARY)
 		_autowalk_toggle.toggled.connect(func(on: bool): GameState.step_tracker.auto_walk_sim_enabled = on)
 		sim_vb.add_child(_autowalk_toggle)
 
