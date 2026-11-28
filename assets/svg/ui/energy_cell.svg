@@ -1,0 +1,13 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+  <linearGradient id="cellGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#67e8f9"/>
+    <stop offset="50%" stop-color="#06b6d4"/>
+    <stop offset="100%" stop-color="#0e7490"/>
+  </linearGradient>
+</defs>
+<rect x="74" y="28" width="108" height="24" rx="8" fill="#94a3b8"/>
+<rect x="52" y="48" width="152" height="180" rx="28" fill="#0f172a" stroke="#38bdf8" stroke-width="8"/>
+<rect x="68" y="68" width="120" height="140" rx="18" fill="url(#cellGrad)"/>
+<path d="M138 82 L102 138 L130 138 L118 190 L158 126 L130 126 Z" fill="#fef9c3"/>
+</svg>

@@ -1,0 +1,18 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<circle cx="182" cy="74" r="8" fill="#e879f9"/>
+<ellipse cx="128" cy="226" rx="54" ry="12" fill="#000000" opacity="0.28"/>
+<g transform="translate(128 132) scale(0.9) translate(-128 -132)">
+  <!-- Flowing robe -->
+  <path d="M94 112 L162 112 L184 214 Q128 226 72 214 Z" fill="#4c1d95" stroke="#0f172a" stroke-width="5"/>
+  <path d="M116 114 L140 114 L146 216 L110 216 Z" fill="#1e1b4b"/>
+  <path d="M128 136 L136 154 L128 172 L120 154 Z" fill="#c4b5fd"/>
+  
+  <!-- Hair & Head -->
+  <path d="M92 78 Q92 46 128 46 Q164 46 164 78 L168 124 L88 124 Z" fill="#312e81" stroke="#0f172a" stroke-width="4"/>
+  <circle cx="128" cy="84" r="24" fill="#fef3c7" stroke="#0f172a" stroke-width="4"/>
+  <circle cx="119" cy="85" r="3.5" fill="#312e81"/>
+  <circle cx="137" cy="85" r="3.5" fill="#312e81"/>
+  <path d="M122 96 Q128 100 134 96" fill="none" stroke="#9d174d" stroke-width="3" stroke-linecap="round"/>
+  
+</g>
+</svg>

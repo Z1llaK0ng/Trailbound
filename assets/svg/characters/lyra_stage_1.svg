@@ -1,0 +1,29 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<circle cx="128" cy="134" r="88" fill="#2dd4bf" opacity="0.10"/>
+<ellipse cx="128" cy="226" rx="56" ry="12" fill="#000000" opacity="0.28"/>
+<g transform="translate(128 132) scale(0.94) translate(-128 -132)">
+  <!-- Cloak back -->
+  <path d="M84 106 L58 212 Q128 224 198 212 L172 106 Z" fill="#0d9488" stroke="#0f172a" stroke-width="5"/>
+  <!-- Legs & boots -->
+  <rect x="102" y="176" width="18" height="44" rx="7" fill="#1e293b"/>
+  <rect x="136" y="176" width="18" height="44" rx="7" fill="#1e293b"/>
+  <path d="M98 210 L124 210 L124 224 L94 224 Z" fill="#475569"/>
+  <path d="M132 210 L162 210 L166 224 L132 224 Z" fill="#475569"/>
+  <!-- Tunic -->
+  <path d="M94 114 L162 114 L172 184 L84 184 Z" fill="#134e4a" stroke="#0f172a" stroke-width="5"/>
+  <path d="M128 114 L128 184" stroke="#99f6e4" stroke-width="4"/>
+  <circle cx="128" cy="144" r="11" fill="#0f172a" stroke="#99f6e4" stroke-width="3"/>
+  <path d="M128 135 L133 144 L128 153 L123 144 Z" fill="#99f6e4"/>
+  
+  <ellipse cx="88" cy="126" rx="22" ry="12" fill="#1e293b" stroke="#99f6e4" stroke-width="4"/><ellipse cx="168" cy="126" rx="22" ry="12" fill="#1e293b" stroke="#99f6e4" stroke-width="4"/>
+  <!-- Head & hood -->
+  <circle cx="128" cy="84" r="34" fill="#0d9488" stroke="#0f172a" stroke-width="5"/>
+  <circle cx="128" cy="88" r="24" fill="#fde68a" stroke="#0f172a" stroke-width="4"/>
+  <path d="M104 80 Q128 58 152 80 Q140 72 128 74 Q116 72 104 80 Z" fill="#334155"/>
+  <circle cx="119" cy="89" r="3.5" fill="#0f172a"/>
+  <circle cx="137" cy="89" r="3.5" fill="#0f172a"/>
+  <path d="M122 99 Q128 104 134 99" fill="none" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+  
+  
+</g>
+</svg>

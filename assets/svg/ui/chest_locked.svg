@@ -1,0 +1,20 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+  <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#92400e"/>
+    <stop offset="100%" stop-color="#451a03"/>
+  </linearGradient>
+  <linearGradient id="goldTrim" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#fde047"/>
+    <stop offset="100%" stop-color="#d97706"/>
+  </linearGradient>
+</defs>
+<ellipse cx="128" cy="218" rx="88" ry="16" fill="#000000" opacity="0.3"/>
+<path d="M40 108 Q40 58 128 58 Q216 58 216 108 L216 196 Q216 208 202 208 L54 208 Q40 208 40 196 Z" fill="url(#wood)" stroke="#291202" stroke-width="6"/>
+<rect x="38" y="106" width="180" height="20" rx="6" fill="url(#goldTrim)"/>
+<rect x="66" y="64" width="18" height="144" rx="4" fill="url(#goldTrim)"/>
+<rect x="172" y="64" width="18" height="144" rx="4" fill="url(#goldTrim)"/>
+<rect x="104" y="96" width="48" height="54" rx="10" fill="url(#goldTrim)" stroke="#451a03" stroke-width="4"/>
+<circle cx="128" cy="118" r="8" fill="#1e293b"/>
+<path d="M124 122 L132 122 L135 138 L121 138 Z" fill="#1e293b"/>
+</svg>
